@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Transaction {
+  id              String   @id @default(cuid())
+  timestamp       DateTime @default(now())
+  fromCurrency    String
+  toCurrency      String
+  amountFrom      Decimal  @db.Decimal(18,6)
+  rateUsed        Decimal  @db.Decimal(18,8)
+  markupPercent   Decimal  @db.Decimal(6,3)
+  feeFlat         Decimal  @db.Decimal(18,6)
+  feePercent      Decimal  @db.Decimal(6,3)
+  grossTo         Decimal  @db.Decimal(18,6)
+  feeTotal        Decimal  @db.Decimal(18,6)
+  finalAmountTo   Decimal  @db.Decimal(18,6)
+  provider        String
+  mode            String   // "online" | "offline"
+  providerSnapshot Json?
+  status          String   // "success" | "failed"
+  notes           String?
+  
+  @@index([timestamp])
+  @@index([fromCurrency, toCurrency])
+  @@map("transactions")
+}
